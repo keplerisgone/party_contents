@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Mood Board</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+</head>
+<body class="bg-[#1a1a1a]" oncontextmenu="return false;">
+
+    <!-- Main Container for Images -->
+    <div id="wall-container" class="w-screen h-screen relative overflow-hidden">
+        <!-- Images will be injected here -->
+         <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+            <h1 class="text-9xl font-black text-white tracking-tighter">MOOD<br>BOARD</h1>
+         </div>
+    </div>
+
+    <!-- QR Code Overlay -->
+    <div id="qr-container">
+        <canvas id="qr-canvas"></canvas>
+        <p class="text-sm font-bold mt-1">SCAN TO UPLOAD</p>
+    </div>
+
+    <!-- Interaction Menu -->
+    <div id="context-menu" class="hidden flex-col gap-2">
+        <button id="btn-move" class="move-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+            Move
+        </button>
+        <button id="btn-delete" class="delete-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            Delete
+        </button>
+    </div>
+
+    <!-- Admin Unlock Button -->
+    <button id="btn-unlock" class="fixed bottom-5 left-5 bg-white/10 hover:bg-white/20 text-white/50 hover:text-white p-2 rounded-full transition-all z-50">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+    </button>
+
+    <script>
+        const socket = io();
+        const wallContainer = document.getElementById('wall-container');
+        const qrCanvas = document.getElementById('qr-canvas');
+        const contextMenu = document.getElementById('context-menu');
+        const btnMove = document.getElementById('btn-move');
+        const btnDelete = document.getElementById('btn-delete');
+        const btnUnlock = document.getElementById('btn-unlock');
+
+        let selectedImageId = null;
+        let isMoveMode = false;
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let activeImageElement = null;
+        let adminPassword = null;
+
+        // Unlock Logic
+        btnUnlock.addEventListener('click', () => {
+            const input = prompt("Enter Admin Password to enable editing:");
+            if (input) {
+                adminPassword = input;
+                btnUnlock.classList.replace('text-white/50', 'text-green-400');
+                btnUnlock.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>`;
+                alert("Editing Enabled!");
+            }
+        });
+
+        // Generate QR code for the root URL
+        QRCode.toCanvas(qrCanvas, window.location.origin, function (error) {
+            if (error) console.error(error);
+        });
+
+        // Load history
+        fetch('/api/history')
+            .then(res => res.json())
+            .then(images => {
+                images.forEach(img => addImageToWall(img, false));
+            })
+            .catch(err => console.error(err));
+
+        socket.on('new_image', (data) => {
+            addImageToWall(data, true);
+        });
+
+        socket.on('image_moved', (data) => {
+            const img = document.getElementById(`img-${data.id}`);
+            if (img && (!isDragging || img !== activeImageElement)) {
+                updateImagePosition(img, data.x, data.y);
+            }
+        });
+
+        socket.on('image_deleted', (id) => {
+            const img = document.getElementById(`img-${id}`);
+            if (img) {
+                img.style.opacity = 0;
+                setTimeout(() => img.remove(), 500);
+            }
+            if (selectedImageId === id) hideMenu();
+        });
+
+        function addImageToWall(imgData, isNew) {
+            // Prevent duplicate adds
+            if(document.getElementById(`img-${imgData.id}`)) return;
+
+            const img = document.createElement('img');
+            img.src = imgData.src;
+            img.id = `img-${imgData.id}`;
+            img.dataset.id = imgData.id;
+            img.classList.add('wall-image');
+            
+            updateImagePosition(img, imgData.x, imgData.y, imgData.rotation);
+            
+            img.style.zIndex = imgData.zIndex;
+
+            // Interaction
+            img.addEventListener('click', (e) => {
+                e.stopPropagation(); // Don't click wall
+                if (!adminPassword) return; // Ignore clicks if not admin
+                if (isMoveMode && activeImageElement === img) {
+                    return; 
+                }
+                selectImage(img);
+            });
+
+            wallContainer.appendChild(img);
+
+            if (isNew) {
+                void img.offsetWidth;
+                img.classList.add('visible');
+            } else {
+                img.classList.add('visible');
+            }
+        }
+
+        function updateImagePosition(img, x, y, rotation) {
+            img.style.left = x + '%';
+            img.style.top = y + '%';
+            
+            // Use dataset rotation if provided, otherwise fallback or keep existing
+            // When moving, we might want to preserve the original rotation
+            let rot = rotation;
+            if (rot === undefined && img.dataset.rotation) {
+                rot = img.dataset.rotation;
+            } else if (rot === undefined) {
+                rot = 0;
+            }
+            img.dataset.rotation = rot;
+
+            img.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+            img.dataset.x = x;
+            img.dataset.y = y;
+        }
+
+        // --- Interaction Logic ---
+
+        function selectImage(img) {
+            // Unselect previous
+            document.querySelectorAll('.wall-image.selected').forEach(el => el.classList.remove('selected'));
+            
+            selectedImageId = img.dataset.id;
+            activeImageElement = img;
+            img.classList.add('selected');
+
+            // Show Menu
+            // Position menu above the image
+            const rect = img.getBoundingClientRect();
+            contextMenu.style.display = 'flex';
+            contextMenu.style.left = (rect.left + rect.width / 2) + 'px';
+            contextMenu.style.top = rect.top + 'px';
+
+            // Reset Move Mode on new selection
+            isMoveMode = false;
+            btnMove.classList.remove('active');
+            btnMove.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg> Move`;
+        }
+
+        function hideMenu() {
+            contextMenu.style.display = 'none';
+            document.querySelectorAll('.wall-image.selected').forEach(el => el.classList.remove('selected'));
+            selectedImageId = null;
+            activeImageElement = null;
+            isMoveMode = false;
+            btnMove.classList.remove('active');
+        }
+
+        // Hide menu when clicking background
+        wallContainer.addEventListener('click', () => {
+            hideMenu();
+        });
+
+        // Menu Actions
+        btnMove.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if(!selectedImageId) return;
+
+            isMoveMode = !isMoveMode;
+            if (isMoveMode) {
+                btnMove.classList.add('active');
+                btnMove.innerText = 'Dragging...';
+                // Move logic is handled by mouse listeners on container
+            } else {
+                btnMove.classList.remove('active');
+                btnMove.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg> Move`;
+            }
+        });
+
+        btnDelete.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if(!selectedImageId) return;
+            if(confirm('Delete this image?')) {
+                socket.emit('delete_image', { id: selectedImageId, password: adminPassword });
+                hideMenu(); // Optimistic hide
+            }
+        });
+
+        // Dragging Logic
+        // We attach mouse events to the Window to handle fast drags
+        window.addEventListener('mousedown', (e) => {
+            if (isMoveMode && activeImageElement && activeImageElement.contains(e.target)) {
+                isDragging = true;
+                activeImageElement.classList.add('dragging');
+                e.preventDefault(); // Prevent text selection
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging && activeImageElement) {
+                const rect = wallContainer.getBoundingClientRect();
+                
+                // Convert mouse position to percentage
+                let x = ((e.clientX - rect.left) / rect.width) * 100;
+                let y = ((e.clientY - rect.top) / rect.height) * 100;
+
+                // Clamp
+                x = Math.max(0, Math.min(100, x));
+                y = Math.max(0, Math.min(100, y));
+
+                updateImagePosition(activeImageElement, x, y);
+                
+                // Move menu with it
+                const imgRect = activeImageElement.getBoundingClientRect();
+                contextMenu.style.left = (imgRect.left + imgRect.width / 2) + 'px';
+                contextMenu.style.top = imgRect.top + 'px';
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (isDragging && activeImageElement) {
+                isDragging = false;
+                activeImageElement.classList.remove('dragging');
+                
+                // Send final position to server
+                const x = parseFloat(activeImageElement.style.left);
+                const y = parseFloat(activeImageElement.style.top);
+                
+                socket.emit('move_image', {
+                    id: selectedImageId,
+                    x: x,
+                    y: y,
+                    password: adminPassword
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>

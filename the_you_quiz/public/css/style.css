@@ -1,0 +1,245 @@
+:root {
+  --bg-color: #1a1a2e;
+  --text-color: #e94560;
+  --accent-color: #16213e;
+  --highlight: #0f3460;
+  --white: #ffffff;
+  --track-color: #2a2a40;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--white);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  width: 95%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Header */
+header {
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--highlight);
+  padding-bottom: 10px;
+}
+header h1 {
+    margin: 0;
+    color: var(--text-color);
+}
+
+/* LOBBY */
+.lobby-panel {
+    background: var(--accent-color);
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+.input-group {
+    margin: 20px 0;
+    text-align: left;
+}
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+input[type="text"], input[type="number"], input[type="range"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: var(--highlight);
+    color: white;
+    font-size: 1.1rem;
+}
+
+/* TIMER BAR */
+.timer-bar {
+    width: 100%;
+    height: 10px;
+    background-color: #333;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+}
+.timer-fill {
+    width: 100%;
+    height: 100%;
+    background-color: var(--text-color);
+    transform-origin: left;
+    /* Transition handled in JS */
+}
+
+/* RACE BOARD */
+.race-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end; 
+    height: 60vh;
+    background: var(--track-color);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow-x: auto;
+}
+
+.race-lane {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* Align label to bottom */
+    width: 80px;
+    height: 100%;
+    align-items: center;
+    border-right: 1px dashed #444;
+    position: relative; /* Anchor for absolute player */
+}
+
+.race-lane:last-child {
+    border-right: none;
+}
+
+.race-player {
+    width: 60px;
+    height: 60px;
+    background: var(--text-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.8rem;
+    transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 2;
+    box-shadow: 0 0 15px rgba(233, 69, 96, 0.6);
+    
+    /* Absolute Positioning Logic */
+    position: absolute;
+    bottom: 50px; /* Start above the labels */
+    left: 10px; /* Center in 80px lane approx */
+}
+
+.race-score {
+    margin-top: 10px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.lane-label-group {
+    height: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    z-index: 3;
+    background: var(--track-color); /* Cover track line behind text */
+    width: 100%;
+    text-align: center;
+}
+
+.lane-label {
+    font-size: 0.9rem;
+    color: #aaa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Top Line (Goal) */
+.goal-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border-top: 4px solid #FFD700;
+    text-align: right;
+    color: #FFD700;
+    padding-right: 10px;
+    font-weight: bold;
+    z-index: 0;
+}
+
+/* JUDGMENT OVERLAY */
+.judgment-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-display {
+    background: var(--bg-color);
+    border: 2px solid var(--text-color);
+    border-radius: 20px;
+    padding: 40px;
+    width: 80%;
+    max-width: 700px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(233, 69, 96, 0.4);
+}
+
+.q-text {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    color: #aaa;
+}
+
+.a-text {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--white);
+    margin-bottom: 30px;
+    /* word-break: keep-all; */
+}
+
+.p-name {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+.p-name.visible {
+    opacity: 1;
+}
+
+.controls {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+button {
+  background-color: var(--text-color);
+  color: var(--white);
+  border: none;
+  padding: 12px 24px;
+  font-size: 1.2rem;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+button:hover { transform: scale(1.05); }
+
+.btn-worst { background: #b00020; }
+.btn-bad { background: #555; }
+.btn-good { background: #E94560; }
+.btn-very { background: #FFD700; color: black; }
+
+.hidden { display: none !important; }

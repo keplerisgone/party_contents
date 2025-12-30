@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The You Quiz - PLAYER</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 style="font-size: 1.5rem;">The You Quiz</h1>
+        <div id="my-score" style="position:absolute; top:10px; right:10px; font-weight:bold;">Score: 0</div>
+
+        <!-- Login -->
+        <div id="screen-login">
+            <h2>Join Game</h2>
+            <input type="text" id="nickname" placeholder="Enter Nickname" maxlength="10">
+            <br>
+            <button id="btn-join">Join</button>
+        </div>
+
+        <!-- Wait -->
+        <div id="screen-wait" class="hidden">
+            <h2 id="wait-msg">Waiting for host to start...</h2>
+            <div class="loader">...</div>
+            <br><br>
+            <br><br>
+            <button id="btn-refresh" style="font-size: 1rem; background-color: #28a745; margin-bottom: 10px;">I AM READY!</button>
+            <br>
+            <button id="btn-change-nick" style="font-size: 0.8rem; background-color: #555;">Change Nickname</button>
+        </div>
+
+        <!-- Answer -->
+        <div id="screen-answer" class="hidden">
+            <div class="timer-bar" style="margin-bottom: 20px;">
+                <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
+            </div>
+            
+            <h2 id="question-display">Question here?</h2>
+            <input type="text" id="answer-input" placeholder="Your Answer (max 100)" maxlength="100">
+            <br>
+            <button id="btn-submit">Submit</button>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/client.js"></script>
+</body>
+</html>

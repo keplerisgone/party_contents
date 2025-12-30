@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liar Game - Host</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LIAR GAME</h1>
+            <div id="host-status">LOBBY</div>
+            <div style="flex-grow: 1; text-align: right;">
+                <button id="btn-show-secret" style="background-color: #555; padding: 5px 10px; font-size: 0.8rem; margin-right: 10px;">비밀 확인</button>
+                <button id="btn-exit-game" style="background-color: #333; padding: 5px 10px; font-size: 0.8rem;">EXIT GAME</button>
+            </div>
+        </header>
+
+        <!-- LOBBY SCREEN -->
+        <div id="screen-lobby" class="screen">
+            <div class="lobby-columns">
+                <div class="qr-section">
+                    <img id="qr-code" src="" alt="QR Code">
+                    <p id="join-url">...</p>
+                </div>
+                <div class="players-section">
+                    <h2>Players (<span id="player-count">0</span>)</h2>
+                    <ul id="player-list"></ul>
+                </div>
+            </div>
+            <div class="settings-section">
+                <label>Discussion Time: <input type="number" id="setting-time" value="60"> sec</label>
+                <div class="bgm-control">
+                    <button id="btn-bgm-toggle">Play BGM</button>
+                    <input type="range" id="bgm-vol" min="0" max="1" step="0.1" value="0.5">
+                </div>
+            </div>
+            <button id="btn-start" class="btn-main">START GAME</button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="screen-game" class="screen hidden">
+            <div class="top-bar">
+                <div class="word-info">
+                    <span class="label">Category:</span> <span id="current-category">...</span>
+                </div>
+                <div class="timer">
+                    <span id="timer-display">00</span>
+                </div>
+            </div>
+
+            <div id="phase-content">
+                <!-- Dynamic Content Here -->
+                <div id="view-assignment" class="phase-view hidden">
+                    <h2>Role Assignment</h2>
+                    <p>Players are checking their roles...</p>
+                </div>
+                <div id="view-explanation" class="phase-view hidden">
+                    <h2>Explanations</h2>
+                    <ul id="explanation-list" class="live-list"></ul>
+                </div>
+                <div id="view-discussion" class="phase-view hidden">
+                    <h2>Discussion</h2>
+                    <p>Discuss who is the Liar!</p>
+                    <ul id="discussion-list" class="live-list"></ul>
+                </div>
+                <div id="view-voting" class="phase-view hidden">
+                    <h2>Voting</h2>
+                    <div id="voting-graph"></div>
+                </div>
+                <div id="view-result" class="phase-view hidden">
+                    <h2>Result</h2>
+                    <div id="result-display">
+                        <div id="execution-target">...</div>
+                        <div id="liar-identity" class="hidden">
+                            Liar was: <span id="liar-name">...</span> (<span id="liar-word">...</span>)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-bar">
+                <button id="btn-next" class="btn-action">NEXT PHASE</button>
+                <button id="btn-reveal" class="btn-action hidden">REVEAL LIAR</button>
+                <button id="btn-reset" class="btn-danger hidden">RESET GAME</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/host.js"></script>
+</body>
+</html>

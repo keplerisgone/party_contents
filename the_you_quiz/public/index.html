@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The You Quiz - Entrance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .entrance-btn {
+            display: block;
+            width: 80%;
+            max-width: 300px;
+            margin: 20px auto;
+            padding: 20px;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: white;
+            background-color: var(--highlight);
+            border-radius: 15px;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .entrance-btn:hover {
+            transform: scale(1.05);
+            background-color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>The You Quiz</h1>
+        <p>역할을 선택해주세요</p>
+        
+        <a href="/host.html" class="entrance-btn">
+            🎤 호스트 (Host)<br>
+            <span style="font-size: 0.8rem;">게임 진행 및 메인 화면</span>
+        </a>
+
+        <a href="/client.html" class="entrance-btn">
+            📱 참가자 (Player)<br>
+            <span style="font-size: 0.8rem;">퀴즈 참여 및 답변</span>
+        </a>
+    </div>
+</body>
+</html>

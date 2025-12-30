@@ -1,0 +1,111 @@
+/* Custom styles on top of Tailwind */
+
+body {
+    font-family: 'Inter', sans-serif;
+    overflow: hidden; /* Prevent scrolling on the main wall */
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+/* Upload Page specific */
+.upload-body {
+    overflow-y: auto;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+    min-height: 100vh;
+}
+
+/* Image Wall Items */
+.wall-image {
+    position: absolute;
+    transition: transform 0.2s ease-out, opacity 0.5s ease; /* Faster transform for dragging */
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border: 8px solid white;
+    background-color: white;
+    opacity: 0; 
+    transform-origin: center center;
+    max-width: 25vw;
+    max-height: 40vh;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+}
+
+.wall-image.visible {
+    opacity: 1;
+}
+
+.wall-image.dragging {
+    transition: none; /* No transition while dragging */
+    z-index: 1000 !important;
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.05) !important;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+}
+
+.wall-image.selected {
+    border-color: #ec4899; /* Pink border when selected */
+    z-index: 999 !important;
+}
+
+
+/* Animations */
+@keyframes float {
+    0% { transform: translateY(0px) rotate(var(--rot)); }
+    50% { transform: translateY(-10px) rotate(var(--rot)); }
+    100% { transform: translateY(0px) rotate(var(--rot)); }
+}
+
+/* QR Code Container */
+#qr-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    z-index: 9999;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    text-align: center;
+    color: black;
+}
+
+/* Context Menu */
+#context-menu {
+    position: absolute;
+    display: none;
+    z-index: 2000;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+    padding: 6px;
+    transform: translate(-50%, -120%); /* Position above the click */
+    gap: 8px;
+}
+
+#context-menu button {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#context-menu .move-btn {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+#context-menu .move-btn.active {
+    background: #3b82f6;
+    color: white;
+}
+
+#context-menu .delete-btn {
+    background: #fee2e2;
+    color: #ef4444;
+}
+#context-menu .delete-btn:hover {
+    background: #fecaca;
+}

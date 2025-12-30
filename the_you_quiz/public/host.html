@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The You Quiz - HOST</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>THE YOU QUIZ</h1>
+            <div id="host-name-display" style="font-size: 1.2rem; color:#888;"></div>
+        </header>
+
+        <!-- LOBBY -->
+        <div id="screen-lobby">
+            <div class="lobby-panel">
+                <h2>Game Settings</h2>
+                <div class="input-group">
+                    <label>Host Nickname</label>
+                    <input type="text" id="host-nick" value="Master" placeholder="Enter Host Name">
+                </div>
+                <div class="input-group">
+                    <label>Target Score (Goal)</label>
+                    <input type="number" id="target-score" value="10">
+                </div>
+                <div class="input-group">
+                    <label>Time Limit (Sec)</label>
+                    <input type="number" id="time-limit" value="60">
+                </div>
+                <div class="input-group">
+                    <label>BGM Volume</label>
+                    <input type="range" id="bgm-volume" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <button id="btn-start" style="width:100%; margin-top:20px;">OPEN LOBBY / UPDATE</button>
+                
+                <div id="lobby-qr-container" style="text-align: center; margin: 20px 0; padding: 10px; background: white; border-radius: 10px; display: none;">
+                    <p style="color: #333; margin-bottom: 5px; font-weight: bold;">Scan to Join</p>
+                    <img id="lobby-qr-img" src="" alt="QR Code" style="width: 150px; height: 150px;">
+                    <p id="lobby-url-text" style="color: #555; font-size: 0.8rem; margin-top: 5px;">...</p>
+                </div>
+                
+                <button id="btn-go-game" style="width:100%; margin-top:10px; background-color: #28a745; display: none;">START GAME &rarr;</button>
+
+                <h3>Waiting for Players...</h3>
+                <ul id="player-list-lobby" style="text-align:left; color:#ccc;"></ul>
+            </div>
+        </div>
+
+        <!-- RACE SCREEN (Main Game View) -->
+        <div id="screen-game" class="hidden">
+            <div class="info-bar" style="margin-bottom:10px;">
+                <span id="round-state">Waiting...</span> | 
+                Target: <span id="game-target">10</span>
+            </div>
+            
+            <!-- TIMER ADDED -->
+            <div class="timer-bar" style="margin-bottom: 20px;">
+                <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
+            </div>
+
+            <!-- Race Track -->
+            <div class="race-container" id="race-track">
+                <div class="goal-line">GOAL</div>
+                <!-- Lanes injected here -->
+            </div>
+
+            <!-- Host Control Bar -->
+            <div class="host-controls">
+                <button id="btn-start-round">START ROUND</button>
+                <div id="answer-progress" style="margin-top:10px; color:#aaa;">Answers: 0/0</div>
+                <button id="btn-exit" style="background-color: #555; margin-top: 30px; font-size: 0.8rem;">EXIT GAME</button>
+            </div>
+        </div>
+
+        <!-- JUDGMENT MODAL -->
+        <div id="screen-judge" class="judgment-overlay hidden">
+            <div class="card-display">
+                <div class="q-text" id="judge-q">Question Text</div>
+                <div class="a-text" id="judge-a">Answer Text</div>
+                
+                <div class="p-name" id="judge-p">Nickelback</div>
+                
+                <div class="controls" id="judge-controls">
+                    <button class="btn-worst" onclick="judge(-1)">No (-1)</button>
+                    <button class="btn-bad" onclick="judge(0)">Pass (0)</button>
+                    <button class="btn-good" onclick="judge(1)">Good (+1)</button>
+                    <button class="btn-very" onclick="judge(2)">Wow (+2)</button>
+                </div>
+                <div id="judge-wait" class="hidden">Next...</div>
+            </div>
+        </div>
+        
+        <!-- WINNER MODAL -->
+        <div id="screen-winner" class="judgment-overlay hidden">
+             <div class="card-display">
+                 <h1>WINNER!</h1>
+                 <div class="a-text" id="winner-name" style="font-size:4rem; color: gold;">Name</div>
+                 <button onclick="location.reload()">New Game</button>
+             </div>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/host.js"></script>
+</body>
+</html>

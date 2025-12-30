@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Liar Game - Join</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container client-container">
+        <!-- LOGIN -->
+        <div id="screen-login" class="screen">
+            <h1>LIAR GAME</h1>
+            <input type="text" id="input-nick" placeholder="Enter Nickname" maxlength="8">
+            <button id="btn-join" class="btn-main">JOIN GAME</button>
+        </div>
+
+        <!-- WAITING -->
+        <div id="screen-waiting" class="screen hidden">
+            <h2>Waiting...</h2>
+            <p>Waiting for Host to start.</p>
+            <div class="loader"></div>
+            <button id="btn-change-nick" class="btn-sub" style="margin-top: 20px; background-color: #555; padding: 10px 20px; font-size: 1rem;">Change Nickname</button>
+        </div>
+
+        <!-- ASSIGNMENT (ROLE CHECK) -->
+        <div id="screen-assignment" class="screen hidden">
+            <h2>Role Assigned</h2>
+            <p>Tap below to see your secret.</p>
+            <button id="btn-check-role" class="btn-action">CHECK ROLE</button>
+        </div>
+
+        <!-- ROLE OVERLAY -->
+        <div id="overlay-role" class="overlay hidden">
+            <div class="role-card">
+                <h2 id="role-title">...</h2>
+                <div id="role-content">
+                    <p class="label">Category</p>
+                    <h3 id="role-category">...</h3>
+                    <p class="label">Word</p>
+                    <h1 id="role-word">...</h1>
+                </div>
+                <button id="btn-close-role" class="btn-secondary">Close</button>
+            </div>
+        </div>
+
+        <!-- EXPLANATION INPUT -->
+        <div id="screen-explanation" class="screen hidden">
+            <h2>Describe the Word</h2>
+            <p>Max 10 chars. Be subtle!</p>
+            <input type="text" id="input-explain" placeholder="Your hint..." maxlength="10">
+            <button id="btn-submit-explain" class="btn-main">SEND</button>
+        </div>
+
+        <!-- DISCUSSION -->
+        <div id="screen-discussion" class="screen hidden">
+            <h2>Discussion Time</h2>
+            <div class="timer-large"><span id="timer-val">60</span>s</div>
+            <p>Discuss with others!</p>
+        </div>
+
+        <!-- VOTING -->
+        <div id="screen-voting" class="screen hidden">
+            <h2>Vote for Liar</h2>
+            <div id="vote-list"></div>
+            <button id="btn-submit-vote" class="btn-main" disabled style="margin-top:20px;">SUBMIT VOTE</button>
+        </div>
+
+        <!-- RESULT -->
+        <div id="screen-result" class="screen hidden">
+            <h2>Game Over</h2>
+            <p>Check the main screen.</p>
+            <button id="btn-home" class="btn-secondary">Back to Lobby</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/client.js"></script>
+</body>
+</html>
